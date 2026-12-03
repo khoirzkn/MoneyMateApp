@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="MoneyMate membantu mahasiswa mencatat dan memahami keuangan pribadi.">
+  <title>MoneyMate — Pencatat Keuangan</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menu utama">
+      <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true">M</span><span>Money<span class="brand-accent">Mate</span></span></a>
+      <button class="sidebar-add-button" type="button" data-open-add><span aria-hidden="true">＋</span> Tambah transaksi</button>
+      <nav class="main-nav" aria-label="Navigasi aplikasi">
+        <button class="nav-link active" type="button" data-page="dashboard"><span>⌂</span>Beranda</button>
+        <button class="nav-link" type="button" data-page="analytics"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16v-5m6 5V5m6 11V9"/></svg></span>Grafik</button>
+        <button class="nav-link" type="button" data-page="reports"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7m-7 4h7"/></svg></span>Laporan</button>
+        <button class="nav-link" type="button" data-page="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg></span>Profil</button>
+      </nav>
+      <details class="sidebar-more" id="sidebar-more">
+        <summary>Fitur lainnya</summary>
+        <nav class="sidebar-tools" aria-label="Fitur lainnya">
+          <button class="nav-link" type="button" data-page="transactions"><span>↔</span>Semua transaksi</button>
+          <button class="nav-link" type="button" data-page="budgets"><span>▤</span>Anggaran</button>
+          <button class="nav-link" type="button" data-page="goals"><span>◎</span>Target tabungan</button>
+        </nav>
+      </details>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><h1 id="page-title">Beranda</h1></div>
+        <div class="top-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="Ganti tema" title="Ganti tema">◐</button></div>
+      </header>
+      <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+      <div class="demo-banner" id="demo-banner" hidden>Mode demonstrasi: transaksi contoh ditandai sebagai data sintetis, bukan riwayat keuanganmu. <button id="clear-demo" type="button">Hapus contoh</button></div>
+
+      <section class="page-view" id="page-dashboard">
+        <div class="home-heading">
+          <label class="period-control"><span class="visually-hidden">Periode</span><span class="month-input-wrap"><span aria-hidden="true">▦</span><input id="dashboard-month" type="month" aria-label="Pilih bulan dan tahun"></span></label>
+        </div>
+        <div class="summary-grid home-summary">
+          <article class="summary-card"><div class="card-heading">Pengeluaran</div><p class="summary-amount" id="total-expenses">Rp0</p><p class="card-caption" id="expense-period-caption" hidden>Bulan ini</p></article>
+          <article class="summary-card"><div class="card-heading">Pemasukan</div><p class="summary-amount" id="total-income">Rp0</p><p class="card-caption" id="income-period-caption" hidden>Bulan ini</p></article>
+          <article class="summary-card balance-card"><div class="card-heading">Saldo</div><p class="summary-amount" id="total-balance">Rp0</p><p class="card-caption" id="starting-balance-caption" hidden>Saldo awal + pemasukan − pengeluaran</p></article>
+        </div>
+        <section class="panel home-history-panel">
+          <div class="section-heading"><h2>Transaksi</h2><button class="text-button" type="button" data-page="transactions">Lihat semua <span aria-hidden="true">→</span></button></div>
+          <div id="recent-transactions" class="transaction-list"></div>
+          <div class="home-empty-state" id="recent-empty" hidden><svg class="shopping-illustration" viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="48" r="42" fill="#E8F0FF"/><path d="M28 34h8l6 34h39l8-27H41" fill="none" stroke="#315CBB" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><path d="M45 45h38l-5 18H48z" fill="#D7E5FF" stroke="#315CBB" stroke-linejoin="round" stroke-width="3"/><path d="m55 47 2 14m11-14-1 14" fill="none" stroke="#8BADEB" stroke-linecap="round" stroke-width="2"/><path d="M49 42c-3-7 1-13 7-14 3 5 2 10-2 14m8 0c-1-8 4-13 11-12 1 6-2 11-8 13" fill="#38A982"/><path d="M68 43c-5-7-2-14 4-17 6 4 7 11 2 17" fill="#E56F75"/><circle cx="51" cy="76" r="4" fill="#14213D"/><circle cx="77" cy="76" r="4" fill="#14213D"/><path d="M94 26v8m-4-4h8M23 52v6m-3-3h6" fill="none" stroke="#4D8DFF" stroke-linecap="round" stroke-width="2"/></svg><strong>Belum ada transaksi</strong><span>Transaksi bulan ini akan tampil di sini.</span><button class="text-button" type="button" data-open-add>＋ Catat transaksi</button></div>
+        </section>
+      </section>
+
+      <section class="page-view" id="page-transactions" hidden>
+        <section class="panel form-panel"><h3 id="transaction-form-title">Transaksi baru</h3><form id="transaction-form" class="form-grid transaction-form">
+          <input type="hidden" id="transaction-id">
+          <select id="transaction-type" aria-hidden="true" tabindex="-1"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option><option value="transfer">Transfer</option></select>
+          <div class="transaction-type-switch wide-field" role="group" aria-label="Jenis transaksi">
+            <button type="button" class="type-choice active" data-transaction-type="expense" aria-pressed="true"><span aria-hidden="true">↗</span>Pengeluaran</button>
+            <button type="button" class="type-choice" data-transaction-type="income" aria-pressed="false"><span aria-hidden="true">↙</span>Pemasukan</button>
+            <button type="button" class="type-choice" data-transaction-type="transfer" aria-pressed="false"><span aria-hidden="true">↔</span>Transfer</button>
+          </div>
+          <fieldset class="category-field wide-field"><legend>Kategori</legend><div class="category-grid" id="category-options" role="group" aria-label="Pilih kategori"></div></fieldset>
+          <label class="amount-field wide-field" for="transaction-amount"><span id="amount-label">Jumlah transaksi</span><span class="amount-input-wrap"><span id="amount-currency">Rp</span><input id="transaction-amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="0"></span></label>
+          <label class="description-field wide-field" for="transaction-description">Deskripsi<input id="transaction-description" type="text" maxlength="120" required placeholder="Contoh: Makan siang di kantin"></label>
+          <label class="date-field" for="transaction-date">Tanggal<input id="transaction-date" type="date" required></label>
+          <label class="category-select-label" for="transaction-category" aria-hidden="true">Kategori tersimpan<select id="transaction-category" aria-hidden="true" tabindex="-1"></select></label>
+          <div class="form-actions wide-field"><button class="primary-button" id="transaction-submit" type="submit">Simpan transaksi</button><button class="secondary-button" id="transaction-cancel" type="button" hidden>Batal edit</button></div>
+        </form><p class="small muted transfer-note" id="transfer-note" hidden>Transfer antar akun dicatat di riwayat, tetapi tidak mengubah saldo total.</p></section>
+        <section class="panel"><div class="section-heading"><div><p class="eyebrow">RIWAYAT</p><h2>Daftar transaksi</h2></div><span class="muted small" id="transaction-result-count"></span></div>
+          <div class="filters">
+            <label class="search-field">Cari<input id="transaction-search" type="search" placeholder="Cari deskripsi..."></label>
+            <label>Jenis<select id="filter-type"><option value="">Semua jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option><option value="transfer">Transfer</option></select></label>
+            <label>Kategori<select id="filter-category"><option value="">Semua kategori</option></select></label>
+            <label>Dari tanggal<input id="filter-from" type="date"></label><label>Sampai tanggal<input id="filter-to" type="date"></label>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Deskripsi</th><th>Kategori</th><th>Jenis</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="transaction-rows"></tbody></table></div>
+          <p class="empty-state" id="transactions-empty" hidden>Tidak ada transaksi yang sesuai. Ubah filter atau tambahkan transaksi baru.</p>
+        </section>
+      </section>
+
+      <section class="page-view" id="page-budgets" hidden>
+        <div class="page-intro"><div><h2>Anggaran bulanan</h2><p>Anggaran adalah rencana, bukan jaminan pengeluaran.</p></div><label class="period-control">Pilih bulan <input id="budget-month" type="month"></label></div>
+        <section class="panel form-panel"><h3>Atur anggaran</h3><form id="budget-form" class="form-grid">
+          <label>Kategori pengeluaran<select id="budget-category" required></select></label><label>Batas anggaran (Rp)<input id="budget-amount" type="number" min="1" step="1" required placeholder="Contoh: 500000"></label>
+          <div class="form-actions wide-field"><button class="primary-button" type="submit">Simpan anggaran</button><button class="secondary-button" id="budget-clear" type="button">Hapus semua anggaran bulan ini</button></div>
+        </form></section>
+        <section class="panel"><div class="section-heading"><div><p class="eyebrow">RENCANA VS. REALISASI</p><h2>Pengeluaran berdasarkan kategori</h2></div></div><div id="budget-list"></div><p class="empty-state" id="budget-empty" hidden>Belum ada anggaran untuk bulan ini. Tambahkan anggaran di atas.</p><p class="small muted">Peringatan ditampilkan saat pemakaian mencapai 80% dan saat anggaran terlampaui.</p></section>
+      </section>
+
+      <section class="page-view" id="page-goals" hidden>
+        <div class="page-intro"><div><h2>Target tabungan</h2><p>Kontribusi target dicatat terpisah dan tidak mengurangi saldo atau dihitung sebagai pengeluaran.</p></div></div>
+        <section class="panel form-panel"><h3>Buat target baru</h3><form id="goal-form" class="form-grid">
+          <label>Nama target<input id="goal-name" type="text" maxlength="70" required placeholder="Contoh: Laptop untuk kuliah"></label>
+          <label>Jumlah target (Rp)<input id="goal-target" type="number" min="1" step="1" required placeholder="Contoh: 8000000"></label>
+          <label>Sudah terkumpul (Rp)<input id="goal-saved" type="number" min="0" step="1" value="0"></label>
+          <label>Tanggal target (opsional)<input id="goal-date" type="date"></label>
+          <div class="form-actions wide-field"><button class="primary-button" type="submit">Buat target</button></div>
+        </form></section>
+        <section class="panel"><div class="section-heading"><div><p class="eyebrow">PROGRESMU</p><h2>Target aktif</h2></div></div><div id="goal-list" class="goal-grid"></div><p class="empty-state" id="goals-empty" hidden>Belum ada target. Tentukan satu hal yang ingin kamu capai.</p></section>
+      </section>
+
+      <section class="page-view" id="page-analytics" hidden>
+        <div class="page-intro"><div><h2>Analisis keuangan</h2><p>Grafik dan insight hanya memakai transaksi yang kamu catat.</p></div><label class="period-control">Periode akhir <input id="analysis-month" type="month"></label></div>
+        <div class="dashboard-grid analytics-grid">
+          <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">TREN 6 BULAN</p><h2>Pemasukan vs. pengeluaran</h2></div></div><div class="chart-wrap"><canvas id="analysis-chart" aria-label="Grafik perbandingan pemasukan dan pengeluaran"></canvas><p class="chart-fallback" id="analysis-fallback" hidden></p></div></section>
+          <section class="panel chart-panel"><div class="section-heading"><div><p class="eyebrow">BULAN TERPILIH</p><h2>Pengeluaran per kategori</h2></div></div><div class="chart-wrap doughnut-wrap"><canvas id="category-chart" aria-label="Grafik pengeluaran berdasarkan kategori"></canvas><p class="chart-fallback" id="category-fallback" hidden></p></div></section>
+          <section class="panel"><div class="section-heading"><div><p class="eyebrow">PERBANDINGAN</p><h2>Dua periode</h2></div></div><div class="compare-fields"><label>Periode A<input id="compare-a" type="month"></label><label>Periode B<input id="compare-b" type="month"></label></div><div id="comparison-results" class="comparison-grid"></div></section>
+          <section class="panel"><div class="section-heading"><div><p class="eyebrow">RENCANA VS. REALISASI</p><h2>Performa anggaran</h2></div></div><div id="analytics-budget"></div></section>
+          <section class="panel insight-panel"><div class="section-heading"><div><p class="eyebrow">BERDASARKAN CATATANMU</p><h2>Insight keuangan</h2></div></div><div id="analysis-insights"></div></section>
+          <section class="panel"><div class="section-heading"><div><p class="eyebrow">PENGELUARAN TERBESAR</p><h2>Menurut kategori</h2></div></div><div id="largest-categories"></div></section>
+        </div>
+        <p class="small muted">Riwayat pengeluaran menggambarkan transaksi tercatat, bukan prediksi atau jaminan pengeluaran berikutnya.</p>
+      </section>
+
+      <section class="page-view" id="page-reports" hidden>
+        <div class="page-intro"><div><h2>Laporan keuangan</h2><p>Pilih rentang tanggal untuk melihat dan mengekspor catatanmu.</p></div></div>
+        <section class="panel"><div class="filters report-filters"><label>Dari tanggal<input id="report-from" type="date"></label><label>Sampai tanggal<input id="report-to" type="date"></label><button class="primary-button" id="report-refresh" type="button">Tampilkan laporan</button><button class="secondary-button" id="csv-export" type="button">Unduh CSV</button></div>
+          <div class="summary-grid report-summary"><article class="summary-card"><div class="card-heading">Total pemasukan</div><p class="summary-amount" id="report-income">Rp0</p></article><article class="summary-card"><div class="card-heading">Total pengeluaran</div><p class="summary-amount" id="report-expenses">Rp0</p></article><article class="summary-card"><div class="card-heading">Arus kas bersih</div><p class="summary-amount" id="report-net">Rp0</p></article></div>
+          <h3 class="subheading">Ringkasan kategori</h3><div id="report-categories"></div>
+          <h3 class="subheading">Transaksi pada rentang tanggal</h3><p class="small muted" id="report-count"></p>
+          <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Deskripsi</th><th>Kategori</th><th>Jenis</th><th>Jumlah</th></tr></thead><tbody id="report-rows"></tbody></table></div><p class="empty-state" id="report-empty" hidden>Belum ada transaksi pada rentang tanggal ini.</p>
+        </section>
+      </section>
+
+      <section class="page-view" id="page-settings" hidden>
+        <div class="page-intro"><div><h2>Pengaturan & privasi</h2><p>Kelola tampilan dan data yang tersimpan di browser ini.</p></div></div>
+        <section class="panel settings-section"><div class="section-heading"><div><p class="eyebrow">PREFERENSI</p><h2>Tampilan dan regional</h2></div></div><div class="settings-row"><label for="theme-select">Tema tampilan</label><select id="theme-select"><option value="light">Terang</option><option value="dark">Gelap</option></select></div><div class="settings-row"><label for="currency-select">Mata uang</label><select id="currency-select"><option value="IDR">Rupiah (IDR)</option><option value="USD">Dolar AS (USD)</option><option value="EUR">Euro (EUR)</option><option value="SGD">Dolar Singapura (SGD)</option><option value="MYR">Ringgit Malaysia (MYR)</option></select></div><p class="small muted">Pilihan mata uang hanya mengubah format tampilan, bukan mengonversi nilai transaksi.</p><div class="settings-row"><label for="language-select">Bahasa</label><select id="language-select"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select></div><form id="starting-balance-form" class="settings-row"><label for="starting-balance">Saldo awal (<span id="starting-balance-currency">Rp</span>)</label><div class="inline-control"><input id="starting-balance" type="number" min="0" step="1"><button class="secondary-button" type="submit">Simpan saldo awal</button></div></form></section>
+        <section class="panel settings-section"><div class="section-heading"><div><p class="eyebrow">KATEGORI TRANSAKSI</p><h2>Kategori yang tersedia</h2></div></div><div class="category-settings"><label for="income-categories">Kategori pemasukan (pisahkan dengan koma)</label><textarea id="income-categories" rows="3"></textarea><label for="expense-categories">Kategori pengeluaran (pisahkan dengan koma)</label><textarea id="expense-categories" rows="4"></textarea><button class="primary-button" id="save-categories" type="button">Simpan kategori</button><p class="small muted">Kategori yang sudah dipakai dalam transaksi tetap tersimpan meskipun dihapus dari daftar.</p></div></section>
+        <section class="panel settings-section"><div class="section-heading"><div><p class="eyebrow">CADANGAN DATA</p><h2>Backup dan pemulihan</h2></div></div><p class="muted small">Ekspor mencakup transaksi, anggaran, target, kategori, dan preferensi. File backup hanya disimpan olehmu.</p><div class="button-row"><button class="primary-button" id="backup-export" type="button">Unduh backup JSON</button><label class="secondary-button file-button" for="backup-import">Pilih file backup<input id="backup-import" type="file" accept=".json,application/json" hidden></label></div><p class="small muted">Pemulihan akan mengganti semua data saat ini. Pastikan kamu sudah mengunduh backup terbaru sebelum melanjutkan.</p></section>
+        <section class="panel settings-section danger-zone"><div class="section-heading"><div><p class="eyebrow">AREA TINDAKAN</p><h2>Ruang kerja demonstrasi & reset</h2></div></div><p class="muted small">Mode demonstrasi menambahkan transaksi sintetis yang diberi label jelas. Reset menghapus catatan MoneyMate dari browser ini.</p><div class="button-row"><button class="secondary-button" id="demo-toggle" type="button">Muat contoh demonstrasi</button><button class="danger-button" id="reset-data" type="button">Reset semua data</button></div></section>
+        <section class="panel privacy-panel"><h2>Privasi data</h2><p>Data disimpan di Local Storage pada browser dan perangkat ini. Data tidak dikirim ke server dan tidak tersinkron ke perangkat lain. Menghapus data browser dapat menghapus catatan MoneyMate. Buat backup JSON untuk menyimpan salinan. Chart.js dimuat dari CDN jsDelivr untuk grafik; library tersebut tidak menerima data transaksi.</p></section>
+      </section>
+
+      <p class="developers-credit">
+        Dibuat oleh Kelompok 1 — Aplikasi Komputer Bisnis:
+        Muhammad Khoirul Rozikin, Muhamad Rafly Al Gifan, Marcha Saputra,
+        Nabilla Maryama, Mutiara Aurellia Al Bahri, dan Fairuz Zahrani.
+      </p>
+
+      <footer class="page-footer">MoneyMate · Catat seperlunya, pahami perlahan.</footer>
+    </main>
+    <nav class="mobile-bottom-nav" aria-label="Navigasi utama">
+      <button class="mobile-nav-link active" type="button" data-page="dashboard" aria-current="page"><span aria-hidden="true">⌂</span>Beranda</button>
+      <button class="mobile-nav-link" type="button" data-page="analytics"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16v-5m6 5V5m6 11V9"/></svg></span>Grafik</button>
+      <button class="mobile-add-button" type="button" data-open-add aria-label="Tambah transaksi"><span aria-hidden="true">＋</span></button>
+      <button class="mobile-nav-link" type="button" data-page="reports"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7m-7 4h7"/></svg></span>Laporan</button>
+      <button class="mobile-nav-link" type="button" data-page="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg></span>Profil</button>
+    </nav>
+  </div>
+</body>
+</html>
